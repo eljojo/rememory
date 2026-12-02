@@ -10,7 +10,7 @@
   "dependencies": {
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
-    "@undecaf/barcode-detector-polyfill": "^0.9.23",
+    "@undecaf/barcode-detector-polyfill": "^0.9.24",
     "@undecaf/zbar-wasm": "^0.11.0",
     "age-encryption": "^0.3.1",
     "drand-client": "^1.4.2",
