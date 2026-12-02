@@ -36,7 +36,7 @@
           version = versionFile;
           src = ./.;
 
-          vendorHash = "sha256-OKOK9Q5bBqdzQWaFvYhAR/a6VnAb9ayIOO5kLLO7b2c=";
+          vendorHash = "sha256-dQcardMwlQ6pvLMm3BM7PIDkTx2JWrgOCFiNeZGGpy8=";
           proxyVendor = true;
 
           overrideModAttrs = old: {
@@ -82,7 +82,7 @@
             version = versionFile;
             src = ./.;
 
-            vendorHash = "sha256-OKOK9Q5bBqdzQWaFvYhAR/a6VnAb9ayIOO5kLLO7b2c=";
+            vendorHash = "sha256-dQcardMwlQ6pvLMm3BM7PIDkTx2JWrgOCFiNeZGGpy8=";
             proxyVendor = true; # Download deps during build instead of vendoring
 
             # The go-modules derivation only fetches Go deps — skip TS/WASM build there
