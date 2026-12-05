@@ -199,9 +199,32 @@ jobs:
       - name: Create Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
+          awk -v tag="$TAG" '
+            /^## / {
+              if (found) exit
+              if (index($0, "## " tag " — ") == 1) {
+                found = 1
+                next
+              }
+            }
+            found && NF { printing = 1 }
+            printing { print }
+          ' CHANGELOG.md > dist/changelog-notes.md
+
+          if ! grep -q '[^[:space:]]' dist/changelog-notes.md; then
+            echo "No changelog section found for $TAG"
+            exit 1
+          fi
+
+          {
+            printf '%s\n\n' '**You can use ReMemory without installing anything.** Download `maker.html` from the assets below, save it to your desktop, and open it in any browser to create bundles.'
+            cat dist/changelog-notes.md
+          } > dist/release-notes.md
+
           # Create draft release with assets (drafts can be modified)
-          gh release create ${{ github.ref_name }} \
+          gh release create "$TAG" \
             dist/rememory-linux-amd64 \
             dist/rememory-linux-arm64 \
             dist/rememory-darwin-amd64 \
@@ -212,11 +235,10 @@ jobs:
             dist/maker.html \
             dist/recover.html \
             dist/rememory.rb \
-            --generate-notes \
-            --notes "**You can use ReMemory without installing anything.** Download \`maker.html\` from the assets below, save it to your desktop, and open it in any browser to create bundles." \
+            --notes-file dist/release-notes.md \
             --draft
           # Publish the release (now it becomes immutable)
-          gh release edit ${{ github.ref_name }} --draft=false
+          gh release edit "$TAG" --draft=false
 
       - name: Update Homebrew tap
         env:
