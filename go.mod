@@ -3,7 +3,7 @@ module github.com/eljojo/rememory
 go 1.26.8
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/drand/drand/v2 v2.1.8
 	github.com/drand/kyber v1.3.3
 	github.com/drand/tlock v1.2.0
