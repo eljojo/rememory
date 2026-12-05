@@ -105,10 +105,14 @@ func EnsureAdminPassword(store *Store, host, envPassword string) (generated stri
 	return password, nil
 }
 
+func normalizeHost(host string) string {
+	return strings.Trim(host, "[]")
+}
+
 // isLoopback reports whether host only accepts connections from this machine.
 // An empty host listens on every interface.
 func isLoopback(host string) bool {
-	host = strings.Trim(host, "[]")
+	host = normalizeHost(host)
 	if host == "localhost" {
 		return true
 	}

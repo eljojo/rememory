@@ -718,7 +718,7 @@ func TestEnsureAdminPassword(t *testing.T) {
 		return s
 	}
 
-	for _, host := range []string{"127.0.0.1", "localhost", "::1"} {
+	for _, host := range []string{"127.0.0.1", "localhost", "::1", "[::1]"} {
 		store := newStore()
 		generated, err := EnsureAdminPassword(store, host, "")
 		if err != nil || generated != "" || IsSetup(store) {
@@ -726,7 +726,7 @@ func TestEnsureAdminPassword(t *testing.T) {
 		}
 	}
 
-	for _, host := range []string{"0.0.0.0", "", "192.168.1.10", "::"} {
+	for _, host := range []string{"0.0.0.0", "", "192.168.1.10", "::", "[::]"} {
 		store := newStore()
 		generated, err := EnsureAdminPassword(store, host, "")
 		if err != nil || generated == "" || !CheckPassword(store, generated) {
@@ -820,5 +820,27 @@ func TestPasswordCheckSkippedForCancelledRequest(t *testing.T) {
 	}
 	if w.Code == http.StatusOK {
 		t.Error("cancelled request was served")
+	}
+}
+
+func TestListenAddress(t *testing.T) {
+	tests := []struct {
+		host string
+		port string
+		want string
+	}{
+		{"127.0.0.1", "8080", "127.0.0.1:8080"},
+		{"localhost", "8080", "localhost:8080"},
+		{"", "8080", ":8080"},
+		{"::1", "8080", "[::1]:8080"},
+		{"[::1]", "8080", "[::1]:8080"},
+		{"::", "8080", "[::]:8080"},
+		{"[::]", "8080", "[::]:8080"},
+	}
+
+	for _, tt := range tests {
+		if got := ListenAddress(tt.host, tt.port); got != tt.want {
+			t.Errorf("ListenAddress(%q, %q) = %q, want %q", tt.host, tt.port, got, tt.want)
+		}
 	}
 }
