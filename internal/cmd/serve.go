@@ -102,7 +102,7 @@ func runServe(cmd *cobra.Command, args []string) error {
 		fmt.Printf("set REMEMORY_ADMIN_PASSWORD, or delete admin.age from the data directory and restart.\n\n")
 	}
 
-	addr := host + ":" + port
+	addr := serve.ListenAddress(host, port)
 	fmt.Printf("ReMemory server listening on http://%s\n", addr)
 	fmt.Printf("Data directory: %s\n", dataDir)
 	return srv.ListenAndServe(addr)

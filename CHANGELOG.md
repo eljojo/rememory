@@ -4,6 +4,8 @@ All notable changes to ReMemory are documented here.
 
 ## Unreleased
 
+- **Self-hosted servers can listen on IPv6** — `rememory serve --host ::1` and `REMEMORY_HOST=::1` now start instead of failing with "too many colons in address". Writing the address with brackets, as in `[::1]`, works the same way.
+
 ## v0.0.23 — 2026-10-28
 
 - **Written for the friends who'll read it** — The README, the recovery page and the guide now speak to a friend in plain words, without terms like manifest, archive or decryption.

@@ -3,6 +3,7 @@ package serve
 import (
 	"fmt"
 	"io/fs"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -140,6 +141,11 @@ func (s *Server) routes() {
 // ServeHTTP implements http.Handler.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.handler.ServeHTTP(w, r)
+}
+
+// ListenAddress joins host and port for listening, bracketing IPv6 literals.
+func ListenAddress(host, port string) string {
+	return net.JoinHostPort(normalizeHost(host), port)
 }
 
 // ListenAndServe starts the HTTP server.
