@@ -29,10 +29,7 @@ There are two broad kinds of encryption.
 
 **Symmetric encryption** locks and unlocks with the same secret key. Quantum computers barely affect it.
 
-> "While public-key cryptography requires fundamental design changes, symmetric algorithms are considered secure, provided the key size is sufficiently large."
-> — [NSA, CNSA 2.0 and Quantum Computing FAQ, October 2026](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF)
-
-The UK's National Cyber Security Centre [puts the bar at 128-bit keys](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography).
+The NSA's December 2026 advisory reflects this. Everything it asks organizations to replace is public-key. Its own post-quantum suite, which it describes as "the suite of post-quantum cryptography (PQC) approved for national security systems", keeps AES, a symmetric cipher, among its core algorithms ([advisory, Table I](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF#page=6)). The NSA asks for 256-bit AES keys in those systems; the UK's National Cyber Security Centre [puts the bar at 128-bit keys](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography).
 
 Encryption that holds up against quantum computers is called *post-quantum*, or quantum-safe.
 
