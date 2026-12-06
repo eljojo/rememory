@@ -6,6 +6,9 @@ ReMemory protects your files and divides the key among people you choose. You de
 
 <sub>* [Time-locked](#time-delayed-recovery-experimental) archives need a brief internet connection at recovery time.</sub>
 
+> [!NOTE]
+> **Here because of quantum computers or the December 2026 NSA advisory?** Your bundles don't need to be remade. [ReMemory and Quantum Computers](docs/post-quantum.md) explains why, one step at a time.
+
 ## Recovery works without this project
 
 Each person receives a bundle containing `recover.html` — a browser-based recovery tool. No servers. No dependencies. No need for this project to exist when recovery happens.
@@ -197,11 +200,7 @@ See the **[Security Review](docs/security-review.md)** for details.
 <details>
 <summary>Quantum Computers and New Attacks</summary>
 
-As far as anyone knows today, a quantum computer can't open a ReMemory bundle. Your files don't rely on public-key encryption — the kind quantum computers are expected to break, and the kind the December 2026 NSA advisory asks organizations to move away from. They're locked with a password, using [age](https://age-encryption.org/pq-warning), and the password is split into pieces. Fewer pieces than the number you chose to require reveal nothing about it. If you've already made bundles, there's nothing you need to do.
-
-The optional time lock is the exception: it relies on encryption that isn't quantum-safe, and that newer attacks may also weaken. Strangers still can't open your files, but the waiting period might not hold.
-
-See **[ReMemory and Quantum Computers](docs/post-quantum.md)** for the full explanation, including what the December 2026 NSA advisory and age's new post-quantum keys mean for your bundles.
+As far as anyone knows today, a quantum computer can't open a ReMemory bundle, and there's nothing you need to do. **[Read why](docs/post-quantum.md)**
 
 </details>
 
