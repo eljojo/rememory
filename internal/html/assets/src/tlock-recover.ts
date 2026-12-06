@@ -1,7 +1,7 @@
-// tlock-recover.ts — Time-lock decryption for drand's League of Entropy.
-// Used by recover.html for time-locked bundle recovery.
-// This module contains the HTTP drand client and decryption functions.
-// In Phase 2 it's imported by app.ts behind __TLOCK__ guards, producing
+// tlock-recover.ts — Time-lock recovery for drand's League of Entropy.
+// Used by recover.html for time-locked bundle recovery: it waits for the
+// unlock time and decrypts through tlock.ts, which holds the beacon fetch and
+// the cryptography. app.ts imports it behind __TLOCK__ guards, producing
 // app-tlock.js (with HTTP code) vs app.js (without).
 
 import { timelockDecrypt } from './tlock';

@@ -361,7 +361,7 @@ nix develop -c sh -c "GOOS=js GOARCH=wasm go list -deps -tags create -f '{{with 
 | [`@undecaf/zbar-wasm`](https://www.npmjs.com/package/@undecaf/zbar-wasm) | 0.11.0 | `app.js`, `app-tlock.js` | QR scanning; a WebAssembly module inlined as base64 |
 | [`tlock-js`](https://www.npmjs.com/package/tlock-js) | 0.9.0 | `create-app.js` | Time-lock **encryption** in `maker.html` |
 | [`drand-client`](https://www.npmjs.com/package/drand-client) | 1.4.2 | not bundled | Type-only import in [`drand.ts:10`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/drand.ts#L10) |
-| [`@undecaf/barcode-detector-polyfill`](https://www.npmjs.com/package/@undecaf/barcode-detector-polyfill) | 0.9.24 | not bundled | Listed in `package.json`; not imported by anything in `src/` |
+| [`@undecaf/barcode-detector-polyfill`](https://www.npmjs.com/package/@undecaf/barcode-detector-polyfill) | 0.9.24 | not bundled | Listed in `package.json`; not imported by anything in `src/`. Removed after this audit |
 
 ```bash
 # Every lockfile entry has an integrity hash and resolves to the npm registry
@@ -558,7 +558,7 @@ What that establishes: GitHub attests that these are the files attached to the r
 
 #### The hosted pages
 
-[`pages.yml`](https://github.com/eljojo/rememory/blob/8ce0423/.github/workflows/pages.yml) runs on every push to `main` (and on manual dispatch), builds the site, and deploys it to `eljojo.github.io/rememory`. It does not wait for the CI workflow. The site includes `maker.html` and `recover.html` ([`cmd/html.go:124-131`](https://github.com/eljojo/rememory/blob/8ce0423/internal/cmd/html.go#L124-L131)). `AGENTS.md` says the Pages deployment "does not include `recover.html`"; the code says otherwise.
+[`pages.yml`](https://github.com/eljojo/rememory/blob/8ce0423/.github/workflows/pages.yml) runs on every push to `main` (and on manual dispatch), builds the site, and deploys it to `eljojo.github.io/rememory`. It does not wait for the CI workflow. The site includes `maker.html` and `recover.html` ([`cmd/html.go:124-131`](https://github.com/eljojo/rememory/blob/8ce0423/internal/cmd/html.go#L124-L131)). At the audited commit `AGENTS.md` said the Pages deployment "does not include `recover.html`"; the code says otherwise, and `AGENTS.md` has since been corrected.
 
 So the hosted `maker.html` — the recommended way to create bundles, where plaintext files, the passphrase and every piece exist in one browser tab — is whatever `main` built most recently. Nothing ties it to a release, and nothing lets a visitor check it. The `maker.html` attached to each GitHub release is covered by `gh release verify` and can be saved and opened from disk. [Section 3.6](#36-whoever-serves-the-page) takes this up.
 
