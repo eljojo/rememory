@@ -16,6 +16,20 @@ The one exception is the optional time lock. A new attack or a quantum computer 
 
 If you've already made bundles, you don't need to replace or remake them.
 
+## What about the recent news?
+
+### What does the new age change?
+
+Nothing for ReMemory. The change is to a part of age that ReMemory doesn't use.
+
+age can lock files in two ways: with a public key, or with a password. age added quantum-safe public keys at the end of 2025 ([v1.3.0](https://github.com/FiloSottile/age/releases/tag/v1.3.0)) and made them the default in December 2026 ([v1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0)), when it also began warning about the older keys ([age](https://age-encryption.org/pq-warning)). The password way didn't need to change — it was already safe, as [step 2](#2-your-files-dont-depend-on-public-key-encryption) explains.
+
+ReMemory has always used the password way. It has moved to age v1.4.0, and bundles are written exactly as before. There are no keys to replace and no bundles to remake. This was first asked in [issue #169](https://github.com/eljojo/rememory/issues/169).
+
+### The December 2026 NSA advisory
+
+In December 2026, the NSA [urged an immediate move to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), warning that "Adversaries are already collecting encrypted information to decrypt once the capabilities become available." It said the discoveries behind it had been disclosed by AI companies, but not exactly what was found. Its [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) lists kinds of public-key encryption to move away from, including some elliptic curves and the pairing-based cryptography behind [the time lock](#the-time-lock), and names no symmetric cipher. Filippo Valsorda [reads it](https://words.filippo.io/nsa-advisory/) as describing an attack that needs no quantum computer. For ReMemory, it doesn't change the reasoning on this page: your files don't depend on any of the encryption it lists.
+
 ## The reasoning, step by step
 
 ### 1. Quantum computers threaten one kind of encryption
@@ -108,7 +122,7 @@ This is why the protection doesn't depend on computers: with too few dots, the a
 
 Nobody can rule it out. Shamir's method is proven, but none of the ciphers in everyday use is proven unbreakable. The confidence in them comes from decades of the world's cryptographers trying to break them, and failing, and NIST's own reassurance [assumes no new weaknesses are found](https://csrc.nist.gov/Projects/post-quantum-cryptography/faqs).
 
-The December 2026 news shows this kind of surprise can happen: an attack that appears to have been found with the help of AI seems to have weakened a long-studied family of public-key encryption ([below](#the-december-2026-nsa-advisory)). The advisory names no symmetric cipher among those to move away from.
+The [December 2026 news](#the-december-2026-nsa-advisory) shows this kind of surprise can happen, though what it points to is public-key encryption, not symmetric ciphers.
 
 Experts don't all ask for the same margin. The NSA asks for 256-bit keys in national security systems, while NIST and the NCSC accept 128-bit keys. [Appendix D of the security review](security-review.md#appendix-d-post-quantum-posture-december-2026-addendum) explains where ReMemory stands. ReMemory relies on age rather than inventing its own encryption, and would follow age if it changed its approach.
 
@@ -125,7 +139,7 @@ The optional time lock works differently. A bundle only has one if whoever made 
 > "neither BLS nor the IBE scheme we are relying on are 'quantum resistant'"
 > — [tlock, security considerations](https://github.com/drand/tlock#security-considerations)
 
-The concern isn't only about quantum computers. The December 2026 advisory lists pairing-based cryptography — the maths behind the time lock — among the kinds to move away from, and Filippo Valsorda reads the advisory as describing an attack that needs no quantum computer ([What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/)). Nobody has shown the time lock broken, but treat its waiting period as the weakest part of a bundle.
+The concern isn't only about quantum computers: the [December 2026 advisory](#the-december-2026-nsa-advisory) lists the maths behind the time lock among what to move away from. Nobody has shown the time lock broken, but treat its waiting period as the weakest part of a bundle.
 
 ReMemory places the time lock inside the password layer. Here's what that means:
 
@@ -134,20 +148,6 @@ ReMemory places the time lock inside the password layer. Here's what that means:
 - **Opening a time-locked bundle needs drand.** If drand stops before the date arrives, the bundle can't be opened at all.
 
 The tlock authors know of no quantum-safe design that could replace theirs ([tlock](https://github.com/drand/tlock#security-considerations)), so there's nothing ReMemory could switch to today. If you use a time lock, choose people you trust to respect the date even if the lock gives way early.
-
-## Recent news
-
-### What does the new age change?
-
-Nothing for ReMemory. The change is to a part of age that ReMemory doesn't use.
-
-age can lock files in two ways: with a public key, or with a password. age added quantum-safe public keys at the end of 2025 ([v1.3.0](https://github.com/FiloSottile/age/releases/tag/v1.3.0)) and made them the default in December 2026 ([v1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0)), when it also began warning about the older keys ([age](https://age-encryption.org/pq-warning)). The password way didn't need to change — it was already safe, as quoted in [step 2](#2-your-files-dont-depend-on-public-key-encryption).
-
-ReMemory has always used the password way. It has moved to age v1.4.0, and bundles are written exactly as before. There are no keys to replace and no bundles to remake. This was first asked in [issue #169](https://github.com/eljojo/rememory/issues/169).
-
-### The December 2026 NSA advisory
-
-In December 2026, the NSA [urged an immediate move to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), warning that "Adversaries are already collecting encrypted information to decrypt once the capabilities become available." It didn't say exactly what was found. Its [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) lists kinds of public-key encryption to move away from, including some elliptic curves and the pairing-based cryptography behind the time lock, and names no symmetric cipher. Filippo Valsorda [reads it](https://words.filippo.io/nsa-advisory/) as describing an attack that needs no quantum computer. For ReMemory, it doesn't change the reasoning on this page: your files don't depend on any of the encryption it lists.
 
 ## Check it yourself
 
