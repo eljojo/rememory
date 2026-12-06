@@ -55,6 +55,12 @@ func TestRoundForTime(t *testing.T) {
 			target: genesis.Add(30 * 24 * time.Hour),
 			want:   uint64(30*24*3600/3) + 1,
 		},
+		{
+			// More than 292 years after genesis: past what a time.Duration holds.
+			name:   "year 9999",
+			target: time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC),
+			want:   uint64((time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC).Unix()-QuicknetGenesis+2)/3) + 1,
+		},
 	}
 
 	for _, tt := range tests {
@@ -109,7 +115,7 @@ func TestTimeForRound(t *testing.T) {
 
 func TestRoundTimeRoundtrip(t *testing.T) {
 	// For any round, TimeForRound → RoundForTime should give back the same round.
-	for _, round := range []uint64{1, 2, 100, 1000000, 12345678} {
+	for _, round := range []uint64{1, 2, 100, 1000000, 12345678, 5_000_000_000, 80_000_000_000} {
 		roundTime := TimeForRound(round)
 		gotRound := RoundForTime(roundTime)
 		if gotRound != round {
@@ -221,6 +227,36 @@ func TestParseTimelockValue(t *testing.T) {
 			input:   "0d",
 			wantErr: true,
 		},
+		{
+			// 342 years: more nanoseconds than a time.Duration holds.
+			name:  "3 million hours",
+			input: "3000000h",
+			check: func(t *testing.T, result time.Time) {
+				expected := time.Unix(time.Now().Unix()+3000000*3600, 0)
+				diff := result.Unix() - expected.Unix()
+				if diff < -1 || diff > 1 {
+					t.Errorf("3000000h: expected ~%v, got %v", expected, result)
+				}
+			},
+		},
+		{
+			name:  "300 years",
+			input: "300y",
+			check: func(t *testing.T, result time.Time) {
+				if want := time.Now().UTC().Year() + 300; result.Year() != want {
+					t.Errorf("300y: expected year %d, got %v", want, result)
+				}
+			},
+		},
+		// Past the year 9999, the latest date the bundle's metadata can record.
+		{name: "hours past year 9999", input: "9999999999h", wantErr: true},
+		{name: "minutes past year 9999", input: "9999999999min", wantErr: true},
+		{name: "days past year 9999", input: "9999999999d", wantErr: true},
+		{name: "weeks past year 9999", input: "9999999999w", wantErr: true},
+		{name: "months past year 9999", input: "999999999m", wantErr: true},
+		{name: "years past year 9999", input: "99999999y", wantErr: true},
+		{name: "weeks overflowing int", input: "9000000000000000000w", wantErr: true},
+		{name: "hours overflowing int64 seconds", input: "9000000000000000000h", wantErr: true},
 	}
 
 	for _, tt := range tests {

@@ -2,7 +2,6 @@ package core
 
 import (
 	"fmt"
-	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -36,16 +35,23 @@ var DrandEndpoints = []string{
 	"https://drand.cloudflare.com",
 }
 
+// quicknetPeriodSeconds is QuicknetPeriod in whole seconds. Rounds are
+// counted in seconds, not time.Duration: a Duration holds about 292 years,
+// and silently saturates or wraps past that.
+const quicknetPeriodSeconds = int64(QuicknetPeriod / time.Second)
+
 // RoundForTime returns the drand quicknet round number that will be emitted
 // at or just after the given target time.
 func RoundForTime(target time.Time) uint64 {
-	genesis := time.Unix(QuicknetGenesis, 0)
-	if target.Before(genesis) {
+	elapsed := target.Unix() - QuicknetGenesis
+	if elapsed < 0 {
 		return 1
 	}
-	elapsed := target.Sub(genesis)
-	round := uint64(math.Ceil(elapsed.Seconds()/QuicknetPeriod.Seconds())) + 1
-	return round
+	periods := elapsed / quicknetPeriodSeconds
+	if elapsed%quicknetPeriodSeconds != 0 || target.Nanosecond() != 0 {
+		periods++
+	}
+	return uint64(periods) + 1
 }
 
 // TimeForRound returns the time at which a given drand quicknet round will
@@ -55,9 +61,14 @@ func TimeForRound(round uint64) time.Time {
 	if round <= 1 {
 		return genesis
 	}
-	offset := time.Duration(round-1) * QuicknetPeriod
-	return genesis.Add(offset)
+	return time.Unix(QuicknetGenesis+int64(round-1)*quicknetPeriodSeconds, 0)
 }
+
+// maxUnlockYear is the last year an unlock time can fall in. tlock.json and
+// project.yml record it as RFC 3339, which has four-digit years.
+const maxUnlockYear = 9999
+
+var unlockLimit = time.Date(maxUnlockYear+1, 1, 1, 0, 0, 0, 0, time.UTC)
 
 // durationPattern matches relative duration strings like "30d", "6m", "1y", "2w", "5min", "2h".
 var durationPattern = regexp.MustCompile(`^(\d+)\s*(min|[hdwmy])$`)
@@ -91,20 +102,32 @@ func ParseTimelockValue(input string) (time.Time, error) {
 		}
 
 		now := time.Now().UTC()
-		switch matches[2] {
-		case "min":
-			return now.Add(time.Duration(n) * time.Minute), nil
-		case "h":
-			return now.Add(time.Duration(n) * time.Hour), nil
-		case "d":
-			return now.AddDate(0, 0, n), nil
-		case "w":
-			return now.AddDate(0, 0, n*7), nil
+		tooFar := fmt.Errorf("timelock %q reaches past the year %d, the latest date a bundle can record", input, maxUnlockYear)
+
+		// Bound n before any arithmetic, so nothing below can overflow.
+		var target time.Time
+		switch unit := matches[2]; unit {
+		case "min", "h", "d", "w":
+			seconds := map[string]int64{"min": 60, "h": 3600, "d": 86400, "w": 7 * 86400}[unit]
+			if int64(n) > (unlockLimit.Unix()-now.Unix())/seconds {
+				return time.Time{}, tooFar
+			}
+			target = time.Unix(now.Unix()+int64(n)*seconds, int64(now.Nanosecond())).UTC()
 		case "m":
-			return now.AddDate(0, n, 0), nil
+			if n > maxUnlockYear*12 {
+				return time.Time{}, tooFar
+			}
+			target = now.AddDate(0, n, 0)
 		case "y":
-			return now.AddDate(n, 0, 0), nil
+			if n > maxUnlockYear {
+				return time.Time{}, tooFar
+			}
+			target = now.AddDate(n, 0, 0)
 		}
+		if !target.Before(unlockLimit) {
+			return time.Time{}, tooFar
+		}
+		return target, nil
 	}
 
 	// Try absolute datetime (RFC 3339)

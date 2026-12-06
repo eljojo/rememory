@@ -1017,6 +1017,8 @@ grep tlock /tmp/tl2/project.yml
 
 In the first case the multiplication at [line 98](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock_common.go#L98) wraps negative, the unlock time lands in the past, and [`RoundForTime`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock_common.go#L41-L49) returns round 1 — a beacon published in 2023. The archive is "time-locked" to a lock that is already open; the only sign is the year in the progress line. In the second, `time.Time.Sub` saturates at about 292 years, so the round corresponds to roughly the year 2315 while `tlock.json` and `project.yml` record 9999. Both need an implausible input from the person sealing. The browser computes rounds separately in JavaScript ([`create-app.ts:735-747`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L735-L747)); its behaviour at extremes was not tested.
 
+**Update (2026-12):** Rounds are now counted in whole seconds, so a far date gets the round it asks for, and a relative wait that reaches past the year 9999 is refused. The commands above show the behaviour at the audited commit.
+
 **Go decryption** ([`tlock.go:105-116`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock.go#L105-L116)). Points to verify, mostly in the upstream libraries:
 
 - The relay's chain information is accepted only if it hashes to the pinned chain hash, and the beacon signature is verified against that chain's public key before use (`drand/go-clients` `FetchChainInfo`; `drand/tlock` `tlock.go`, `VerifyBeacon`). The embedded public-key constant is not itself compared; the hash pin stands in for it.
