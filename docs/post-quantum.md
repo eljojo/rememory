@@ -29,7 +29,7 @@ There are two broad kinds of encryption.
 
 **Symmetric encryption** locks and unlocks with the same secret key. Quantum computers barely affect it.
 
-The NSA's December 2026 advisory reflects this. Everything it asks organizations to replace is public-key. Its own post-quantum suite, which it describes as "the suite of post-quantum cryptography (PQC) approved for national security systems", keeps AES, a symmetric cipher, among its core algorithms ([advisory, Table I](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF#page=6)). The NSA asks for 256-bit AES keys in those systems; the UK's National Cyber Security Centre [puts the bar at 128-bit keys](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography). age, the encryption tool ReMemory uses, always locks files under a 128-bit key, in every mode, including its new post-quantum one ([age source](https://github.com/FiloSottile/age/blob/v1.4.0/age.go#L116)).
+The NSA's latest advisory points the same way. It asks organizations to replace public-key encryption, and its own list of post-quantum algorithms still includes AES, a symmetric cipher ([advisory, Table I](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF#page=6)). The NSA asks for 256-bit keys; the UK's National Cyber Security Centre says [128-bit keys are enough](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography). age, the tool ReMemory uses, always uses 128-bit keys ([age source](https://github.com/FiloSottile/age/blob/v1.4.0/age.go#L116)).
 
 Encryption that holds up against quantum computers is called *post-quantum*, or quantum-safe.
 
