@@ -1092,9 +1092,6 @@ declare const __SELFHOSTED__: boolean;
       state.bundles = result.bundles;
       state.manifest = result.manifest ?? null;
 
-      // Expose bundles for testing
-      (window as unknown as { rememoryBundles?: GeneratedBundle[] }).rememoryBundles = result.bundles;
-
       renderBundlesList();
 
       setProgress(100);

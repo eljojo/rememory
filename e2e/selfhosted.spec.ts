@@ -163,16 +163,17 @@ test.describe('Selfhosted Server', () => {
     const metaContent = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
     expect(metaContent).not.toHaveProperty('friends');
 
-    // Download both bundles — extract ZIP data from the page
-    const bundleData = await page.evaluate(() => {
-      const bundles = (window as any).rememoryBundles;
-      if (!bundles) return null;
-      return bundles.map((b: any) => ({
-        fileName: b.fileName,
-        data: Array.from(b.data as Uint8Array),
-      }));
-    });
-    expect(bundleData).toBeTruthy();
+    // Download both bundles with their buttons
+    const bundleData: { fileName: string; data: Buffer }[] = [];
+    for (const button of await page.locator('.bundle-item .download-btn').all()) {
+      const pending = page.waitForEvent('download');
+      await button.click();
+      const download = await pending;
+      bundleData.push({
+        fileName: download.suggestedFilename(),
+        data: fs.readFileSync(await download.path()),
+      });
+    }
     expect(bundleData.length).toBe(2);
 
     // Save bundles to disk and extract

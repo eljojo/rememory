@@ -742,6 +742,32 @@ friends:
     await recovery.expectFileCount(2);
   });
 
+  // Each bundle holds a piece. They stay in the page's own state, out of
+  // reach of other scripts, and are never set on window.
+  test('generated bundles are not left on window', async ({ page }, testInfo) => {
+    testInfo.setTimeout(120000);
+    const creation = new CreationPage(page, htmlPath);
+
+    await creation.open();
+    await creation.setFriend(0, 'Alice', 'alice@test.com');
+    await creation.setFriend(1, 'Bob', 'bob@test.com');
+    await creation.addFiles(creation.createTestFiles(tmpDir, 'no-global'));
+    await creation.generate();
+    await creation.expectGenerationComplete();
+    await creation.expectBundleCount(2);
+
+    const exposed = await page.evaluate(() =>
+      Object.getOwnPropertyNames(window).filter(name => {
+        try {
+          const value = (window as any)[name];
+          return Array.isArray(value) && value.some(item => item?.data instanceof Uint8Array);
+        } catch {
+          return false;
+        }
+      }));
+    expect(exposed).toEqual([]);
+  });
+
   // Generating again makes a new key, so the saved locked files must be the
   // new ones. A copy left over from the first run would open with nothing.
   test('the locked files saved after generating again open with the new pieces', async ({ page }, testInfo) => {
@@ -754,14 +780,13 @@ friends:
     await creation.addFiles(creation.createTestFiles(tmpDir, 'regen-first'));
     await creation.generate();
     await creation.expectGenerationComplete();
-    await page.evaluate(() => { (window as any).firstRun = (window as any).rememoryBundles; });
 
     await creation.addFiles(creation.createTestFiles(tmpDir, 'regen-second'));
     await creation.generate();
-    await page.waitForFunction(() => {
-      const w = window as any;
-      return w.rememoryBundles && w.rememoryBundles !== w.firstRun;
-    }, null, { timeout: 120000 });
+    // The list is hidden as soon as generating starts and shown again with
+    // the new bundles, so the first run's "ready" can't be mistaken for this one.
+    await expect(page.locator('#bundles-list')).toBeHidden();
+    await expect(page.locator('#bundles-list')).toBeVisible({ timeout: 120000 });
     await creation.expectGenerationComplete();
 
     const download = page.waitForEvent('download');

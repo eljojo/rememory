@@ -920,6 +920,8 @@ They also assemble the personalization data and ZIP contents in their own code, 
 
 This runs in every build. All the bundles, each containing a piece, stay reachable from any script in the page until it is closed. With the three working functions also on `window`, any script that runs in `maker.html` — a browser extension, for instance — can read the result. The comment at [`create-app.ts:310-315`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L310-L315) says `Object.freeze` keeps the WASM functions from being "intercepted by injected scripts"; freezing a function object does not stop `window.rememoryCreateBundlesFromArchive` being assigned a different function.
 
+**Update (2026-12):** The assignment is gone, and a browser test checks that nothing on `window` holds bundle data after generating. The three working functions are still on `window`, where the WASM bridge puts them, so the remark about `Object.freeze` stands.
+
 **Confidence:** Code pointer.
 
 ### 4.4 Tar/ZIP Extraction Security
