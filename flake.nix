@@ -31,7 +31,10 @@
         # Build TypeScript + WASM assets with the native toolchain. These are
         # architecture-independent and can be reused across cross builds.
         # Uses buildGoModule so Go dependencies are available in the sandbox.
-        wasmAssets = pkgs.buildGoModule {
+        # Go is taken from the 1.26 line, the one go.mod names, and not from
+        # nixpkgs' default: the Docker image should be built with the same Go
+        # as the release binaries. Move these when go.mod moves to a new line.
+        wasmAssets = pkgs.buildGo126Module {
           pname = "rememory-wasm-assets";
           version = versionFile;
           src = ./.;
@@ -49,7 +52,7 @@
 
           # Patch go.mod to match nixpkgs Go version (nixpkgs may lag behind)
           prePatch = ''
-            sed -i "s/^go .*/go ${pkgs.go.version}/" go.mod
+            sed -i "s/^go .*/go ${pkgs.go_1_26.version}/" go.mod
           '';
 
           # Build only the WASM and TypeScript — skip the native Go binary
@@ -77,7 +80,7 @@
         # (for cross-compilation) and optional pre-built WASM assets to avoid
         # rebuilding them with a cross compiler that can't target js/wasm.
         mkRememory = { goPkgs ? pkgs, enableManPages ? true, prebuiltAssets ? null }:
-          goPkgs.buildGoModule {
+          goPkgs.buildGo126Module {
             pname = "rememory";
             version = versionFile;
             src = ./.;
@@ -96,7 +99,7 @@
 
             # Patch go.mod to match nixpkgs Go version (nixpkgs may lag behind)
             prePatch = ''
-              sed -i "s/^go .*/go ${goPkgs.go.version}/" go.mod
+              sed -i "s/^go .*/go ${goPkgs.go_1_26.version}/" go.mod
             '';
 
             # Install npm deps and build TypeScript + WASM.
@@ -239,7 +242,7 @@
 
         devShells.default = pkgs.mkShell {
           packages = [
-            pkgs.go
+            pkgs.go_1_26
             pkgs.nodejs
             pkgs.esbuild
             pkgs.playwright-test
