@@ -109,7 +109,7 @@ Even with ordinary computers, a 128-bit key is out of reach: it has about 340 tr
 
 A quantum computer can guess faster, but for guessing alone, without finding a flaw in the encryption itself, no quantum computer can beat Grover's algorithm. This was proven in 1997 ([Bennett, Bernstein, Brassard and Vazirani, "Strengths and Weaknesses of Quantum Computing"](https://arxiv.org/abs/quant-ph/9701001)).
 
-Filippo Valsorda, one of age's designers, works through what that means in practice in [Quantum Computers Are Not a Threat to 128-bit Symmetric Keys](https://words.filippo.io/128-bits/). With generous assumptions about future machines, he estimates that guessing one 128-bit AES key within ten years would take about 140 trillion quantum computers working side by side. He also explains why splitting the work across many machines helps so little.
+Filippo Valsorda, age's main maintainer, works through what that means in practice in [Quantum Computers Are Not a Threat to 128-bit Symmetric Keys](https://words.filippo.io/128-bits/). With generous assumptions about future machines, he estimates that guessing one 128-bit AES key within ten years would take about 140 trillion quantum computers working side by side. He also explains why splitting the work across many machines helps so little.
 
 His numbers are for AES. age uses a different cipher — the method that does the actual locking — called ChaCha20-Poly1305. Its file key is the same size and faces the same kind of search. We know of no separate numbers for age.
 
