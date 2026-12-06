@@ -197,7 +197,7 @@ See the **[Security Review](docs/security-review.md)** for details.
 <details>
 <summary>Quantum Computers and New Attacks</summary>
 
-As far as anyone knows today, a quantum computer can't open a ReMemory bundle. Your files don't rely on public-key encryption — the kind quantum computers are expected to break, and the kind the new attacks announced in December 2026 target. They're locked with a password, using [age](https://age-encryption.org/pq-warning), and the password is split into pieces. Fewer pieces than the number you chose to require reveal nothing about it. If you've already made bundles, there's nothing you need to do.
+As far as anyone knows today, a quantum computer can't open a ReMemory bundle. Your files don't rely on public-key encryption — the kind quantum computers are expected to break, and the kind the December 2026 NSA advisory asks organizations to move away from. They're locked with a password, using [age](https://age-encryption.org/pq-warning), and the password is split into pieces. Fewer pieces than the number you chose to require reveal nothing about it. If you've already made bundles, there's nothing you need to do.
 
 The optional time lock is the exception: it relies on encryption that isn't quantum-safe, and that newer attacks may also weaken. Strangers still can't open your files, but the waiting period might not hold.
 

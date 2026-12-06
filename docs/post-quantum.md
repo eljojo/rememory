@@ -1,6 +1,6 @@
 # ReMemory and Quantum Computers
 
-A ReMemory bundle may wait in a drawer for ten years or more before anyone needs it. Someone could copy it today and keep it, hoping that one day a computer will be strong enough to open it. ReMemory was designed with that day in mind from its [first plan](https://github.com/eljojo/rememory/blob/3c8fa19/rememory-plan.md#L223), long before the news of December 2026.
+A ReMemory bundle may wait in a drawer for ten years or more before anyone needs it. Someone could copy it today and keep it, hoping that one day a computer will be strong enough to open it. ReMemory's [first plan](https://github.com/eljojo/rememory/blob/3c8fa19/rememory-plan.md#L223) already considered that day, months before the news of December 2026.
 
 This page is written in layers. The first section gives the answer. Each one after it goes a step deeper, so you can stop wherever you have what you need. Claims link to sources you can read for yourself.
 
@@ -14,21 +14,23 @@ Quantum computers threaten one particular kind of encryption, and your files don
 
 The one exception is the optional time lock. A new attack or a quantum computer could open it before its date, though even then nobody could open your files without enough pieces. If a bundle has a time lock, the README that comes with it says so. See [The time lock](#the-time-lock).
 
-If you've already made bundles, you don't need to replace or remake them.
+If you've already made bundles, you don't need to replace or remake them. If you're holding a bundle for someone, there's nothing you need to do either.
 
 ## What about the recent news?
 
-### What does the new age change?
+### What does the new version of age change?
 
-Nothing for ReMemory. The change is to a part of age that ReMemory doesn't use.
+Nothing for ReMemory. age is the encryption tool ReMemory uses to lock your files, and the change is to a part of it that ReMemory doesn't use.
 
-age can lock files in two ways: with a public key, or with a password. age added quantum-safe public keys at the end of 2025 ([v1.3.0](https://github.com/FiloSottile/age/releases/tag/v1.3.0)) and made them the default in December 2026 ([v1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0)), when it also began warning about the older keys ([age](https://age-encryption.org/pq-warning)). The password way didn't need to change — it was already safe, as [step 2](#2-your-files-dont-depend-on-public-key-encryption) explains.
+age can lock files in two ways: with a public key, or with a password. age added quantum-safe public keys at the end of 2025 ([v1.3.0](https://github.com/FiloSottile/age/releases/tag/v1.3.0)) and made them the default in December 2026 ([v1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0)), when it also began warning about the older keys ([age's notice](https://age-encryption.org/pq-warning)). The password way didn't need to change — it was already safe, as [step 2](#2-your-files-dont-depend-on-public-key-encryption) explains.
 
 ReMemory has always used the password way. It has moved to age v1.4.0, and bundles are written exactly as before. There are no keys to replace and no bundles to remake. This was first asked in [issue #169](https://github.com/eljojo/rememory/issues/169).
 
 ### The December 2026 NSA advisory
 
-In December 2026, the NSA [urged an immediate move to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), warning that "Adversaries are already collecting encrypted information to decrypt once the capabilities become available." It said the discoveries behind it had been disclosed by AI companies, but not exactly what was found. Its [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) lists kinds of public-key encryption to move away from, including some elliptic curves and the pairing-based cryptography behind [the time lock](#the-time-lock), and names no symmetric cipher. Filippo Valsorda [reads it](https://words.filippo.io/nsa-advisory/) as describing an attack that needs no quantum computer. For ReMemory, it doesn't change the reasoning on this page: your files don't depend on any of the encryption it lists.
+The advisory doesn't change the reasoning on this page: your files don't depend on any of the encryption it lists.
+
+In December 2026, the NSA [urged an immediate move to quantum-safe encryption](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), warning that "Adversaries are already collecting encrypted information to decrypt once the capabilities become available." It said the discoveries behind it had been disclosed by frontier AI companies, but not exactly what was found. Its [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) lists kinds of public-key encryption to move away from, including some elliptic curves and the pairing-based cryptography behind [the time lock](#the-time-lock). None of them is symmetric encryption. Filippo Valsorda [reads it](https://words.filippo.io/nsa-advisory/) as describing an attack that needs no quantum computer.
 
 ## The reasoning, step by step
 
@@ -43,7 +45,7 @@ There are two broad kinds of encryption.
 
 **Symmetric encryption** locks and unlocks with the same secret key. Quantum computers barely affect it.
 
-The NSA's latest advisory points the same way. It asks organizations to replace public-key encryption, and its own list of post-quantum algorithms still includes AES, a symmetric cipher ([advisory, Table I](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF#page=6)). The NSA asks for 256-bit keys; the UK's National Cyber Security Centre says [128-bit keys are enough](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography). age, the tool ReMemory uses, always uses 128-bit keys ([age source](https://github.com/FiloSottile/age/blob/v1.4.0/age.go#L116)).
+The NSA's latest advisory points the same way. It asks organizations to replace public-key encryption, and its own list of post-quantum algorithms still includes AES, a symmetric cipher ([advisory, Table I](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF#page=6)).
 
 Encryption that holds up against quantum computers is called *post-quantum*, or quantum-safe.
 
@@ -62,7 +64,7 @@ The first two layers are symmetric. The third uses no key at all. age's own guid
 
 ### 3. Against symmetric encryption, the best known attack is faster guessing
 
-Without a flaw in the encryption itself, the best a quantum computer is known to do against a symmetric key is guess it, using a method called Grover's algorithm. It speeds guessing up, but the guesses have to happen one after another, and adding more machines helps far less than it does for ordinary guessing. A 128-bit key stays out of reach. NIST [expects AES-128 to remain secure for decades](https://csrc.nist.gov/Projects/post-quantum-cryptography/faqs).
+Without a flaw in the encryption itself, the best a quantum computer is known to do against a symmetric key is guess it, using a method called Grover's algorithm. It speeds guessing up, but the guesses have to happen one after another, and adding more machines helps far less than it does for ordinary guessing. A 128-bit key stays out of reach. NIST [expects AES-128 to remain secure for decades](https://csrc.nist.gov/Projects/post-quantum-cryptography/faqs), and the UK's National Cyber Security Centre says [128-bit keys are enough](https://www.ncsc.gov.uk/whitepaper/next-steps-preparing-for-post-quantum-cryptography). The NSA asks for 256-bit keys in its own systems. age always uses 128-bit keys ([age source](https://github.com/FiloSottile/age/blob/v1.4.0/age.go#L116)).
 
 > "AES-128 is safe against quantum computers. SHA-256 is safe against quantum computers. No symmetric key sizes have to change as part of the post-quantum transition."
 > — [Filippo Valsorda, Quantum Computers Are Not a Threat to 128-bit Symmetric Keys](https://words.filippo.io/128-bits/)
@@ -73,10 +75,11 @@ A piece on its own isn't a weaker version of the password. Fewer pieces than the
 
 ### So
 
-A bundle holds one piece and the locked files. Someone holding a copy might try three things, and none of them works:
+A bundle holds one piece and the locked files. Someone holding a copy might try four things, and none of them works:
 
 - attacking public-key encryption, which your files don't depend on;
 - guessing the key, which takes far too long;
+- guessing the password, which takes even longer;
 - working out the password from too few pieces, which reveal nothing about it.
 
 ```mermaid
@@ -102,11 +105,11 @@ Rectangles are the layers. Rounded boxes are what someone might try, and why it 
 
 ### How slow is guessing?
 
-Even with ordinary computers, a 128-bit key is out of reach: it has about 340 trillion trillion trillion possibilities. If every person on Earth ([about 8 billion](https://www.un.org/en/dayof8billion)) had a computer trying a billion keys every second, trying them all would take about 1.3 trillion years, close to a hundred times [the age of the universe](https://wmap.gsfc.nasa.gov/universe/uni_age.html).
+Even with ordinary computers, a 128-bit key is out of reach: it has about 340 trillion trillion trillion possibilities. If every person on Earth, about 8 billion people, had a computer trying a billion keys every second, trying them all would take about 1.3 trillion years, close to a hundred times the age of the universe.
 
 A quantum computer can guess faster, but for guessing alone, without finding a flaw in the encryption itself, no quantum computer can beat Grover's algorithm. This was proven in 1997 ([Bennett, Bernstein, Brassard and Vazirani, "Strengths and Weaknesses of Quantum Computing"](https://arxiv.org/abs/quant-ph/9701001)).
 
-Filippo Valsorda, who designed age, works through what that means in practice in [Quantum Computers Are Not a Threat to 128-bit Symmetric Keys](https://words.filippo.io/128-bits/). With generous assumptions about future machines, he estimates that guessing one 128-bit AES key within ten years would take about 140 trillion quantum computers working side by side. He also explains why splitting the work across many machines helps so little.
+Filippo Valsorda, one of age's designers, works through what that means in practice in [Quantum Computers Are Not a Threat to 128-bit Symmetric Keys](https://words.filippo.io/128-bits/). With generous assumptions about future machines, he estimates that guessing one 128-bit AES key within ten years would take about 140 trillion quantum computers working side by side. He also explains why splitting the work across many machines helps so little.
 
 His numbers are for AES. age uses a different cipher — the method that does the actual locking — called ChaCha20-Poly1305. Its file key is the same size and faces the same kind of search. We know of no separate numbers for age.
 
@@ -139,7 +142,7 @@ The optional time lock works differently. A bundle only has one if whoever made 
 > "neither BLS nor the IBE scheme we are relying on are 'quantum resistant'"
 > — [tlock, security considerations](https://github.com/drand/tlock#security-considerations)
 
-The concern isn't only about quantum computers: the [December 2026 advisory](#the-december-2026-nsa-advisory) lists the maths behind the time lock among what to move away from. Nobody has shown the time lock broken, but treat its waiting period as the weakest part of a bundle.
+The concern isn't only about quantum computers: the [December 2026 advisory](#the-december-2026-nsa-advisory) lists the math behind the time lock among what to move away from. Nobody has shown the time lock broken, but treat its waiting period as the weakest part of a bundle.
 
 ReMemory places the time lock inside the password layer. Here's what that means:
 
