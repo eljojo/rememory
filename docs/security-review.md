@@ -857,6 +857,81 @@ The previous audit found zero critical vulnerabilities and recommended several h
 - [gosec — Go security static analysis](https://github.com/securego/gosec)
 - [syft — SBOM generator](https://github.com/anchore/syft)
 - [grype — vulnerability scanner](https://github.com/anchore/grype)
+
+---
+
+## Appendix D: Post-Quantum Posture (December 2026 Addendum)
+
+This addendum was written on 2026-12-06, after the rest of this audit. Its code pointers refer to commit [`afec667`](https://github.com/eljojo/rememory/commit/afec667), where `filippo.io/age` is at v1.4.0, not to the audited commit `80cebf2`. It answers one question — how ReMemory holds up against new attacks on public-key cryptography and against a future quantum computer — and doesn't re-audit anything else. It was prompted by the NSA's December 2026 advisory and by [issue #169](https://github.com/eljojo/rememory/issues/169).
+
+For a plain-language explanation, see [ReMemory and Quantum Computers](post-quantum.md). This appendix holds the technical detail behind it.
+
+### D.1 Context
+
+- On 2026-12-02 the NSA [press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) advised an immediate transition to post-quantum cryptography, citing discoveries disclosed by AI companies that "impact the security of some cryptographic systems currently in use", and warning: "Adversaries are already collecting encrypted information to decrypt once the capabilities become available." It doesn't name an affected algorithm.
+- The accompanying [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) asks organizations to inventory key establishment, signatures, and certificates, flagging anything outside CNSA 1.0/2.0 — naming "DSA, elliptic curves other than P-384 or P-521 for ECDH or ECDSA, EdDSA, deprecated Diffie-Hellman groups, pairing-based cryptography".
+- The [ONCD/NSA/CISA joint statement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/) assesses that recent advances "do not present an immediate and widespread threat to that cryptography."
+- [age's post-quantum guidance](https://age-encryption.org/pq-warning): age v1.3.0 added hybrid ML-KEM-768 + X25519 keys; from v1.4.0, `age-keygen` generates them by default and the `age` command warns about X25519 keys. For passphrase mode: password-encrypted files "are already post-quantum and require no action."
+
+Bundles are long-lived by design, so "collect now, decrypt later" is the threat model that matters here.
+
+### D.2 Inventory
+
+| Component | Primitive | Public-key? | Affected? |
+|-----------|-----------|-------------|-----------|
+| Manifest encryption | age scrypt recipient, ChaCha20-Poly1305, HKDF-SHA256 | No | No |
+| Passphrase | 32 bytes from `crypto/rand` | No | No |
+| Secret sharing | Shamir over GF(2^8) | No | No — information-theoretic for the pieces themselves (see D.3) |
+| Share checksums | SHA-256 (full), truncated SHA-256 (compact), 7-bit check (words) | No | No — they catch transcription errors, not tampering |
+| Time lock (optional) | drand quicknet tlock, `bls-unchained-g1-rfc9380`: IBE over BLS12-381 pairings, used as an age recipient inside the outer layer | **Yes** | **Yes** |
+| Release integrity | SHA-256 `checksums.txt`; releases are GitHub immutable releases with a GitHub-signed attestation (`gh release verify`) | Yes (GitHub's key) | No project-managed signing key to rotate |
+| Transport | HTTPS to drand relays; `rememory serve` leaves TLS to the operator | Yes | Owned by browsers, relays, GitHub, and operators — not by ReMemory |
+
+```bash
+# age recipient/identity constructors in the project's Go code
+grep -rnE 'X25519|ParseRecipients|HybridRecipient|NewScrypt(Recipient|Identity)' internal/ cmd/ --include='*.go' | grep -v _test.go
+# Expected: only internal/core/age.go, NewScryptRecipient / NewScryptIdentity
+```
+
+This grep covers the Go side only. The browser decrypts the outer layer with `Decrypter.addPassphrase` in [`internal/html/assets/src/crypto/age.ts`](https://github.com/eljojo/rememory/blob/afec667/internal/html/assets/src/crypto/age.ts). The time lock uses age with its own recipient, in Go through `github.com/drand/tlock` and in the browser through [`tlock.ts`](https://github.com/eljojo/rememory/blob/afec667/internal/html/assets/src/tlock.ts) ([Section 4.6](#46-tlock-time-lock-encryption)).
+
+**Confidence:** Code pointer + tool output.
+
+### D.3 The default path
+
+Without a time lock, nothing in the encryption or recovery path uses public-key cryptography, so Shor's algorithm has no target there. Since v1.4.0, age itself tags `ScryptRecipient` with the `postquantum` label (`scrypt.go` in the age module).
+
+Shamir's guarantee holds against any amount of computation, but it covers the pieces, not the bundles. Each bundle carries its holder's piece, so anyone who gathers K bundles — through delivery channels, backups, or the creator's output directory — meets the threshold without attacking any primitive ([Section 3.3](#33-an-attacker-with-access-to-the-creators-machine-after-sealing)). A bundle also carries the encrypted manifest, so its secrecy against an outsider with fewer than K pieces is computational: it rests on age.
+
+age wraps the payload under a 16-byte file key (`fileKeySize` in age's `age.go`), from which HKDF derives the 32-byte ChaCha20-Poly1305 key. A key-search attack therefore searches a 128-bit space, not the 256 bits of the passphrase. NIST uses AES-128 key search as the benchmark for its lowest post-quantum security category, and age's own post-quantum recipients keep the same file key size. The age author argues why 128-bit symmetric keys are enough in [Quantum Computers Are Not a Threat to 128-bit Symmetric Keys](https://words.filippo.io/128-bits/); its cost estimates are worked out for AES-128, and no age-specific estimate has been published. CNSA 2.0 specifies AES-256, which age doesn't use; ReMemory isn't a National Security System, and its security invariants require manifest encryption to remain age-based.
+
+Upgrading to age v1.4.0 doesn't change the file format for passphrase mode: the `postquantum` label is compared in memory and never written. The Go golden tests still decrypt the checked-in v1 and v2 fixtures, and a file encrypted by the Go library at v1.4.0 decrypts with `age-encryption` 0.3.1, the version in `package-lock.json`.
+
+**Confidence:** Code pointer (age v1.4.0 source) + tool output + structural observation.
+
+### D.4 The time lock
+
+The tlock layer is pairing-based — named in the advisory — and, as its [upstream README](https://github.com/drand/tlock#security-considerations) says, "neither BLS nor the IBE scheme we are relying on are 'quantum resistant'." Because it sits *inside* the age layer ([Section 4.6](#46-tlock-time-lock-encryption)):
+
+- **Confidentiality against outsiders is unchanged.** Anyone without K shares still faces the age layer.
+- **The waiting period can weaken.** If the drand group key can be recovered, anyone holding K shares can compute a future round's signature and open the bundle early. The time lock then degrades to the Shamir threshold alone. The advisory gives no evidence of a practical break of quicknet today.
+- **The waiting period has its own trust threshold.** Even with intact cryptography, enough cooperating drand operators could publish a future round early. That is a separate assumption from the friends' threshold.
+- **Availability depends on drand.** Opening a bundle needs the signature for its round. If the quicknet chain stops before that round is published, nobody can produce it. Signatures already published remain valid, but ReMemory's tools fetch them from drand relays. [Section 6](#6-what-this-audit-did-not-cover) already lists this dependency.
+- **Inspecting a bundle can't show the time lock's status.** `age-inspect` sees only the outer `scrypt` stanza, which it reports as post-quantum. The `tlock` stanza, which it would classify as non-post-quantum, sits inside the encrypted payload.
+
+ReMemory has no post-quantum alternative to drand's time lock today.
+
+**Confidence:** Code pointer + structural observation.
+
+### D.5 Recommendations
+
+1. Keep tlock as an inner, defense-in-depth layer. Don't move it outside age.
+2. Wherever the time lock is offered, say that it depends on drand's operators and on cryptography that isn't post-quantum.
+3. Revisit the friend-facing README line that time-locked files "won't open before their date" (`recover_offline_tlock` in `internal/translations/readme/`), which promises more than the design guarantees.
+4. Watch drand and the League of Entropy for changes to the quicknet chain.
+5. Keep the scrypt work factor in `core.Encrypt` as it is: the same helper protects the self-hosted server's admin password, which a person chooses ([`internal/serve/auth.go`](https://github.com/eljojo/rememory/blob/afec667/internal/serve/auth.go)).
+6. No change to the share format, bundle layout, or age mode is needed.
+
 ---
 
 *This is a point-in-time artifact auditing commit [`80cebf2`](https://github.com/eljojo/rememory/tree/80cebf2). Code links use this commit hash for permanence. For mission-critical use, this document is a starting point — not a substitute for a professional security engagement.*

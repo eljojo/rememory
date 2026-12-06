@@ -405,6 +405,8 @@ Lo que *sí* necesita ser verdad: que tu dispositivo sea confiable cuando creas 
 
 Para una evaluación técnica detallada, consulta la [autoevaluación de seguridad]({{GITHUB_REPO}}/blob/main/docs/security-review.md).
 
+Para saber cómo resisten tus kits ante las computadoras cuánticas, consulta [ReMemory y las computadoras cuánticas]({{GITHUB_REPO}}/blob/main/docs/post-quantum.md) (en inglés).
+
 ## Cómo se compara {#comparison}
 
 ReMemory no es la primera herramienta en usar Shamir's Secret Sharing. Hay muchas otras, desde herramientas de línea de comandos hasta aplicaciones web. Esto es lo que distingue a ReMemory:

@@ -195,6 +195,17 @@ See the **[Security Review](docs/security-review.md)** for details.
 </details>
 
 <details>
+<summary>Quantum Computers and New Attacks</summary>
+
+As far as anyone knows today, a quantum computer can't open a ReMemory bundle. Your files don't rely on public-key encryption — the kind quantum computers are expected to break, and the kind the December 2026 NSA advisory asks organizations to move away from. They're locked with a password, using [age](https://age-encryption.org/pq-warning), and the password is split into pieces. Fewer pieces than the number you chose to require reveal nothing about it. If you've already made bundles, there's nothing you need to do.
+
+The optional time lock is the exception: it relies on encryption that isn't quantum-safe, and that newer attacks may also weaken. Strangers still can't open your files, but the waiting period might not hold.
+
+See **[ReMemory and Quantum Computers](docs/post-quantum.md)** for the full explanation, including what the December 2026 NSA advisory and age's new post-quantum keys mean for your bundles.
+
+</details>
+
+<details>
 <summary>Time-Delayed Recovery (Experimental)</summary>
 
 You can set a waiting period when creating bundles. Even with enough pieces, the files stay locked until the date you chose — for example, 30 days, 6 months, or a specific date.
@@ -207,6 +218,7 @@ This uses the [League of Entropy](https://www.cloudflare.com/en-ca/leagueofentro
 **Important caveats:**
 - Recovery requires internet access (to check the drand beacon)
 - If the League of Entropy stops operating before your time lock expires, recovery won't work
+- The waiting period relies on cryptography that new attacks or a future quantum computer could break — see [ReMemory and Quantum Computers](docs/post-quantum.md#the-time-lock)
 - Without the time lock, recovery works fully offline — the time lock adds this one dependency
 
 </details>
@@ -223,7 +235,8 @@ This uses the [League of Entropy](https://www.cloudflare.com/en-ca/leagueofentro
 | You forget how this works? | Each bundle's README.txt explains everything |
 | Some friends can't be reached? | That's why you set threshold below total friends |
 | Time lock used, but no internet at recovery? | Wait and try again — data is safe, just needs the beacon check |
-| League of Entropy shuts down? | Time-locked archives become unrecoverable — only a risk if you use the time lock feature |
+| League of Entropy shuts down? | Time-locked archives whose date hasn't come can't be opened by anyone. ReMemory's tools also need drand to open ones whose date has passed — only a risk if you use the time lock feature |
+| A large quantum computer is built? | As far as anyone knows today, your files stay locked to anyone without enough pieces. A time lock's waiting period may no longer hold |
 
 </details>
 
