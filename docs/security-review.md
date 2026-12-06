@@ -175,7 +175,7 @@ Context for reading the traces (run with `-show traces` to see them all):
 - Many traces pass through an interface call such as `io.Copy` or `zip.Writer.Close` and name a function the surrounding code could not reach in practice. govulncheck's call graph is conservative.
 - The Docker image is built by Nix with nixpkgs' Go, not the `go.mod` version ([`flake.nix:50-52`](https://github.com/eljojo/rememory/blob/8ce0423/flake.nix#L50-L52)). Under the pinned `flake.lock` that is Go 1.26.10, which the first scan above covers.
 
-**Update (2026-12):** `go.mod` now says `go 1.26.11`, so releases after v0.0.24 are built with it. With that toolchain the scan reports only the four Vault entries. The Nix builds, and so the Docker image and the devShell, now take Go from the same 1.26 line and are at 1.26.11 too. v0.0.24 itself stays as described above.
+**Update (2026-12):** `go.mod` now says `go 1.27.4`, so releases after v0.0.24 are built with it. With that toolchain the scan reports only the four Vault entries. The pinned nixpkgs was updated as well, so the Docker image and the devShell are on Go 1.27.4 too. v0.0.24 itself stays as described above.
 
 **Binary mode.** govulncheck can also scan a compiled binary. On the `-s -w` stripped binary that `make build` produces it reports modules that the source scan says are not imported:
 
