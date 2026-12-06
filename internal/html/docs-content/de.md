@@ -405,6 +405,8 @@ Was *tatsächlich* stimmen muss: Dein Gerät ist vertrauenswürdig, wenn du die 
 
 Für eine detaillierte technische Bewertung siehe die [Sicherheits-Selbstbewertung]({{GITHUB_REPO}}/blob/main/docs/security-review.md).
 
+Wie deine Pakete gegenüber Quantencomputern bestehen, erklärt [ReMemory und Quantencomputer]({{GITHUB_REPO}}/blob/main/docs/post-quantum.md) (auf Englisch).
+
 ## Vergleich {#comparison}
 
 ReMemory ist nicht das erste Tool, das Shamir's Secret Sharing verwendet. Es gibt viele andere, von Kommandozeilen-Werkzeugen bis zu Web-Apps. Das unterscheidet ReMemory:

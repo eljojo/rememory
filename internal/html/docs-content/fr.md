@@ -405,6 +405,8 @@ Ce qui *doit* être vrai : votre appareil est fiable au moment de créer les env
 
 Pour une évaluation technique détaillée, consultez l'[auto-évaluation de sécurité]({{GITHUB_REPO}}/blob/main/docs/security-review.md).
 
+Pour savoir comment vos enveloppes résistent aux ordinateurs quantiques, consultez [ReMemory et les ordinateurs quantiques]({{GITHUB_REPO}}/blob/main/docs/post-quantum.md) (en anglais).
+
 ## Comparaison {#comparison}
 
 ReMemory n'est pas le premier outil à utiliser le partage de secret de Shamir. Il en existe beaucoup d'autres, des outils en ligne de commande aux applications web. Voici ce qui distingue ReMemory :

@@ -405,6 +405,8 @@ The things that *do* need to be true: your device is trusted when you create bun
 
 For a detailed technical evaluation, see the [security self-review]({{GITHUB_REPO}}/blob/main/docs/security-review.md).
 
+For how your bundles hold up against quantum computers, see [ReMemory and Quantum Computers]({{GITHUB_REPO}}/blob/main/docs/post-quantum.md).
+
 ## How It Compares {#comparison}
 
 ReMemory isn't the first tool to use Shamir's Secret Sharing. There are many others, from command-line tools to web apps. Here's what sets ReMemory apart:
