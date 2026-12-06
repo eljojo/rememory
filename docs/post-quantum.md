@@ -1,6 +1,6 @@
 # ReMemory and Quantum Computers
 
-A ReMemory bundle may wait in a drawer for ten years or more before anyone needs it. Someone could copy it today and keep it, hoping that one day a computer will be strong enough to open it. ReMemory's [first plan](https://github.com/eljojo/rememory/blob/3c8fa19/rememory-plan.md#L223) already considered that day, months before the news of December 2026.
+A ReMemory bundle may wait in a drawer for ten years or more before anyone needs it. Someone could copy it today and keep it, hoping that one day a computer will be strong enough to open it.
 
 This page is written in layers. The first section gives the answer. Each one after it goes a step deeper, so you can stop wherever you have what you need. Claims link to sources you can read for yourself.
 
