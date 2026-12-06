@@ -4,6 +4,8 @@ All notable changes to ReMemory are documented here.
 
 ## Unreleased
 
+- **Built with a newer Go** — Release binaries were built with Go 1.26.8, which has since had fourteen security fixes to its standard library, most of them in the HTTP code that `rememory serve` runs on. They are now built with Go 1.26.11. If you run a self-hosted server from a downloaded binary, this is a good release to move to. The Docker image is built separately, with Go 1.26.10, and has all but the latest of those fixes.
+
 ## v0.0.24 — 2026-12-06
 
 - **Self-hosted servers can listen on IPv6** — `rememory serve --host ::1` and `REMEMORY_HOST=::1` now start instead of failing with "too many colons in address". Writing the address with brackets, as in `[::1]`, works the same way.

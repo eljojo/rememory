@@ -1,6 +1,6 @@
 module github.com/eljojo/rememory
 
-go 1.26.8
+go 1.26.11
 
 require (
 	filippo.io/age v1.4.0
