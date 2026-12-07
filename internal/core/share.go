@@ -195,6 +195,17 @@ func ParseShare(content []byte) (*Share, error) {
 		return nil, fmt.Errorf("missing share data")
 	}
 
+	// Verify checksum (required for all shares), matching the browser parser
+	// in internal/html/assets/src/crypto/share.ts. A share damaged by a bad
+	// copy-paste or mangled PDF extraction is rejected here, at parse time,
+	// instead of surfacing later as an opaque decryption failure.
+	if share.Checksum == "" {
+		return nil, fmt.Errorf("share missing checksum")
+	}
+	if err := share.Verify(); err != nil {
+		return nil, err
+	}
+
 	return share, nil
 }
 
