@@ -4,8 +4,8 @@
 //
 // This module contains only the config and the offline client — no HTTP imports.
 // create-app.ts imports createOfflineClient() for encryption (zero network calls).
-// tlock-recover.ts builds its own HTTP client from drand-client for decryption;
-// it's only bundled into the network variant (app-tlock.js) via __TLOCK__ guards.
+// Decryption fetches beacons in tlock.ts, which is only bundled into the
+// network variant (app-tlock.js) via __TLOCK__ guards.
 
 import type { ChainClient } from 'drand-client';
 

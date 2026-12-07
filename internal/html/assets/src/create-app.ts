@@ -770,7 +770,8 @@ declare const __SELFHOSTED__: boolean;
   // Compute a future date from a duration value and unit (e.g. 5, 'min' → 5 minutes from now).
   // Maximum timelock duration: 2 years. The League of Entropy beacon is
   // reliable infrastructure, but we can't responsibly promise it will run
-  // longer than that. The CLI has no cap for advanced users who accept the risk.
+  // longer than that. The CLI doesn't apply this limit, for advanced users who
+  // accept the risk.
   const MAX_TIMELOCK_MS = 2 * 365.25 * 86400000;
 
   function computeTimelockDate(value: number, unit: string): Date | null {
@@ -1091,9 +1092,6 @@ declare const __SELFHOSTED__: boolean;
 
       state.bundles = result.bundles;
       state.manifest = result.manifest ?? null;
-
-      // Expose bundles for testing
-      (window as unknown as { rememoryBundles?: GeneratedBundle[] }).rememoryBundles = result.bundles;
 
       renderBundlesList();
 

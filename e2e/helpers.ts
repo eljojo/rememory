@@ -685,17 +685,14 @@ export class CreationPage {
     await expect(this.page.locator('.bundle-item').filter({ hasText: name })).toBeVisible();
   }
 
-  // Download bundle and return data
+  // Download a bundle the way a person would, with its button, and return its data
   async downloadBundle(index: number): Promise<Uint8Array | null> {
-    // Get bundle data from the page's state
-    const data = await this.page.evaluate((idx) => {
-      const state = (window as any).rememoryBundles;
-      if (!state || !state[idx]) return null;
-      return Array.from(state[idx].data as Uint8Array);
-    }, index);
+    const button = this.page.locator(`.bundle-item .download-btn[data-index="${index}"]`);
+    if (await button.count() === 0) return null;
 
-    if (!data) return null;
-    return new Uint8Array(data);
+    const download = this.page.waitForEvent('download');
+    await button.click();
+    return new Uint8Array(fs.readFileSync(await (await download).path()));
   }
 
   // UI assertions

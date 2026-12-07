@@ -102,7 +102,7 @@ full: clean build test test-e2e test-tlock lint
 
 lint:
 	go vet ./...
-	test -z "$$(gofmt -w .)"
+	test -z "$$(gofmt -l .)"
 	npx tsc --noEmit --project internal/html/assets/tsconfig.json
 
 clean:
