@@ -4,7 +4,8 @@
 
 **Audit date:** 2026-12-06
 **Commit:** [`8ce0423461fd181633f5289680ef07f4883a7679`](https://github.com/eljojo/rememory/tree/8ce0423461fd181633f5289680ef07f4883a7679) (tagged `v0.0.24`)
-**Go version:** `go.mod` declares `go 1.26.8`; the Nix devShell used for this audit provides Go 1.26.10. The difference matters — see [Section 1.1](#11-dependency-vulnerability-scanning).
+**Updated:** 2026-12-07 — findings fixed in [`v0.0.25`](https://github.com/eljojo/rememory/releases/tag/v0.0.25) are removed: the Go 1.26.8 release toolchain, the time-lock round overflow, bundles left on `window.rememoryBundles`, and the CLI accepting a piece with no checksum. Everything else still describes `8ce0423`.
+**Go version:** `go.mod` declares `go 1.26.8`; the Nix devShell used for this audit provides Go 1.26.10. Both are Go 1.27.4 since v0.0.25.
 **Tool versions:** govulncheck v1.10.0, gosec 2.26.1, syft 1.44.0, grype 0.112.0, osv-scanner 2.3.3, zizmor 1.33.1, gitleaks 8.30.1, wabt 1.0.41
 **Intended audience:** Security professionals and security-conscious users evaluating whether to trust this software
 
@@ -44,18 +45,15 @@ What stands out at this commit:
 
 | # | Finding | Evidence | Section |
 |---|---------|----------|---------|
-| 1 | Published v0.0.24 binaries are built with Go 1.26.8. govulncheck against that toolchain reports 14 standard-library advisories at symbol level, most in `net/http`, which `rememory serve` and the drand client use. | Tool output | [1.1](#11-dependency-vulnerability-scanning) |
-| 2 | Four advisories are reported against `github.com/hashicorp/vault`. The database entries name the module with no package or symbol data; only the `shamir` subpackage is imported. | Tool output | [1.1](#11-dependency-vulnerability-scanning) |
-| 3 | `rememory seal --timelock 9999999999h` overflows to an unlock date in 1772 and drand round 1 — a time lock that is already open. Far-future dates saturate near the year 2315 while the metadata records the date asked for. | Tool output | [4.6](#46-tlock-time-lock-encryption) |
-| 4 | The "offline" recovery script (`app.js`) contains a `fetch` call and dormant `XMLHttpRequest` code. What keeps a personalized bundle offline is a `null` config value and the page's CSP, not the absence of network code. | Tool output + code pointer | [1.4](#14-network-in-the-recovery-tool) |
-| 5 | The browser creation path (`maker.html`) reimplements sealing and bundling, and does not run the reconstruction check or bundle verification that the CLI runs. | Code pointer | [4.3](#43-wasmjs-boundary-creation-path) |
-| 6 | `maker.html` leaves every generated bundle — each holding a piece — on `window.rememoryBundles`, a test hook that ships in production. | Code pointer | [4.3](#43-wasmjs-boundary-creation-path) |
-| 7 | The hosted `maker.html` and `recover.html` on GitHub Pages are deployed from any push to `main`, unsigned and without a test gate. QR codes in `README.pdf` point to the hosted `recover.html` by default. | Code pointer + structural observation | [1.6](#16-build-release-and-distribution), [3.6](#36-whoever-serves-the-page) |
-| 8 | All GitHub Actions are pinned to tags, not commit hashes. The release workflow gives every job write access, including the job that runs `npm ci`. The Docker image is pushed without waiting for tests. | Tool output + code pointer | [1.6](#16-build-release-and-distribution) |
-| 9 | The self-hosted server sets no security headers, has no server-side minimum password length, and on a loopback bind lets the first client that reaches `/api/setup` choose the admin password. | Code pointer | [4.9](#49-self-hosted-server) |
-| 10 | Browser time-lock recovery does not check that the beacon a relay returns is for the round it asked for, and has no timeout on the request. Both affect availability, not confidentiality. | Code pointer | [4.6](#46-tlock-time-lock-encryption) |
-| 11 | CLI extraction writes through symlinks that already exist in the destination folder, and creates recovered folders as 0755. | Code pointer | [4.4](#44-tarzip-extraction-security) |
-| 12 | Share headers (threshold, total, index, version, holder) are not covered by any checksum, and the CLI accepts a PEM share with no checksum line. The effect found is failed or confusing recovery, not disclosure. | Code pointer | [4.2](#42-share-format-and-metadata-leakage), [4.5](#45-threshold-validation) |
+| 1 | Four advisories are reported against `github.com/hashicorp/vault`. The database entries name the module with no package or symbol data; only the `shamir` subpackage is imported. | Tool output | [1.1](#11-dependency-vulnerability-scanning) |
+| 2 | The "offline" recovery script (`app.js`) contains a `fetch` call and dormant `XMLHttpRequest` code. What keeps a personalized bundle offline is a `null` config value and the page's CSP, not the absence of network code. | Tool output + code pointer | [1.4](#14-network-in-the-recovery-tool) |
+| 3 | The browser creation path (`maker.html`) reimplements sealing and bundling, and does not run the reconstruction check or bundle verification that the CLI runs. | Code pointer | [4.3](#43-wasmjs-boundary-creation-path) |
+| 4 | The hosted `maker.html` and `recover.html` on GitHub Pages are deployed from any push to `main`, unsigned and without a test gate. QR codes in `README.pdf` point to the hosted `recover.html` by default. | Code pointer + structural observation | [1.6](#16-build-release-and-distribution), [3.6](#36-whoever-serves-the-page) |
+| 5 | All GitHub Actions are pinned to tags, not commit hashes. The release workflow gives every job write access, including the job that runs `npm ci`. The Docker image is pushed without waiting for tests. | Tool output + code pointer | [1.6](#16-build-release-and-distribution) |
+| 6 | The self-hosted server sets no security headers, has no server-side minimum password length, and on a loopback bind lets the first client that reaches `/api/setup` choose the admin password. | Code pointer | [4.9](#49-self-hosted-server) |
+| 7 | Browser time-lock recovery does not check that the beacon a relay returns is for the round it asked for, and has no timeout on the request. Both affect availability, not confidentiality. | Code pointer | [4.6](#46-tlock-time-lock-encryption) |
+| 8 | CLI extraction writes through symlinks that already exist in the destination folder, and creates recovered folders as 0755. | Code pointer | [4.4](#44-tarzip-extraction-security) |
+| 9 | Share headers (threshold, total, index, version, holder) are not covered by any checksum. The effect found is failed or confusing recovery, not disclosure. | Code pointer | [4.2](#42-share-format-and-metadata-leakage), [4.5](#45-threshold-validation) |
 
 ---
 
@@ -130,52 +128,7 @@ grep -rn "hashicorp/vault" --include="*.go" internal cmd | grep -v _test.go
 
 Whether KVv2 policy handling, ACME validation, root-token generation or auth-plugin header handling can be reached from the `shamir` subpackage is for you to judge from [its source](https://github.com/hashicorp/vault/blob/v1.21.4/shamir/shamir.go) — one file, about 250 lines, importing only the standard library.
 
-**The published binaries are built with a different Go version than the devShell.** The release workflow installs Go from `go.mod` ([`release.yml:20-24`](https://github.com/eljojo/rememory/blob/8ce0423/.github/workflows/release.yml#L20-L24)), which says `go 1.26.8`. The binary confirms it:
-
-```bash
-gh release download v0.0.24 --repo eljojo/rememory --pattern rememory-linux-amd64
-nix develop -c go version -m rememory-linux-amd64 | head -3
-# rememory-linux-amd64: go1.26.8
-```
-
-Running the scan with that toolchain:
-
-```bash
-nix develop -c sh -c 'GOTOOLCHAIN=go1.26.8 go run golang.org/x/vuln/cmd/govulncheck@latest ./...'
-```
-
-```
-Your code is affected by 18 vulnerabilities from 1 module and the Go standard library.
-```
-
-The four Vault entries, plus fourteen in the standard library:
-
-| ID | Package | Summary | Fixed in |
-|----|---------|---------|----------|
-| GO-2026-6859 | net/http | HTTP/1 server crash due to MaxBytesReader header race | 1.26.11 |
-| GO-2026-6809 | crypto/x509 | Distrust compromised intermediate certificates | 1.26.10 |
-| GO-2026-6617 | net/http | HTTP/2 server crash due to HPACK encoder race | 1.26.9 |
-| GO-2026-6613 | net/http | HTTP/1 server connection desynchronization after 2xx CONNECT response | 1.26.9 |
-| GO-2026-6612 | net/http | Double flow control refund on HTTP/2 server streams | 1.26.9 |
-| GO-2026-6611 | net/http | Excessive CPU consumption from repeated initial window changes | 1.26.9 |
-| GO-2026-6610 | net/http | HTTP/2 transport accepts malformed framing-related headers | 1.26.9 |
-| GO-2026-6609 | net/http | Lack of limit on size of parsed Range headers | 1.26.9 |
-| GO-2026-6608 | mime/multipart, net/textproto | Memory limit bypass when parsing MIME headers | 1.26.9 |
-| GO-2026-6607 | crypto/tls | Reject malformed ECH outer extension references | 1.26.9 |
-| GO-2026-6605 | net/http | HTTP/1 client connection desynchronization after CONNECT rejection | 1.26.9 |
-| GO-2026-6603 | net/http | HTTP/2 server memory exhaustion due to Trailer headers | 1.26.9 |
-| GO-2026-6600 | html/template | Recognize yield as regexp preceder keyword | 1.26.9 |
-| GO-2026-6599 | html/template | Reset context tracking on consecutive template expressions | 1.26.9 |
-
-Context for reading the traces (run with `-show traces` to see them all):
-
-- The code that listens on a socket is `rememory serve` ([`internal/serve/server.go:152-166`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/server.go#L152-L166)). It calls `ListenAndServe`, plain HTTP with no TLS configuration. It calls `http.MaxBytesReader` on three request paths, two of them reachable without a password ([`handlers.go:214`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/handlers.go#L214), [`:266`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/handlers.go#L266), [`:331`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/handlers.go#L331)) and `ParseMultipartForm` at [`handlers.go:269`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/handlers.go#L269).
-- The code that makes outbound HTTPS requests is `connectDrand` ([`internal/core/tlock.go:105-116`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock.go#L105-L116)), used when the CLI opens a time-locked archive.
-- `html/template` is not imported by this repository's own code (`grep -rn '"html/template"' --include='*.go' internal cmd` returns nothing); the traces reach it through a dependency.
-- Many traces pass through an interface call such as `io.Copy` or `zip.Writer.Close` and name a function the surrounding code could not reach in practice. govulncheck's call graph is conservative.
-- The Docker image is built by Nix with nixpkgs' Go, not the `go.mod` version ([`flake.nix:50-52`](https://github.com/eljojo/rememory/blob/8ce0423/flake.nix#L50-L52)). Under the pinned `flake.lock` that is Go 1.26.10, which the first scan above covers.
-
-**Update (2026-12):** `go.mod` now says `go 1.27.4`, so releases after v0.0.24 are built with it. With that toolchain the scan reports only the four Vault entries. The pinned nixpkgs was updated as well, so the Docker image and the devShell are on Go 1.27.4 too. v0.0.24 itself stays as described above.
+**The release toolchain.** Releases up to v0.0.24 were built with the Go version in `go.mod`, 1.26.8, against which govulncheck reports fourteen more standard-library advisories, most in `net/http`. From v0.0.25, `go.mod`, the Docker image and the devShell are all on Go 1.27.4, and the scan reports only the four Vault entries.
 
 **Binary mode.** govulncheck can also scan a compiled binary. On the `-s -w` stripped binary that `make build` produces it reports modules that the source scan says are not imported:
 
@@ -209,7 +162,7 @@ Scanned package-lock.json file and found 111 packages
 Total 2 packages affected by 18 known vulnerabilities (0 Critical, 3 High, 1 Medium, 0 Low, 14 Unknown) from 1 ecosystem.
 ```
 
-The two packages are `github.com/hashicorp/vault` 1.21.4 (the four advisories above) and Go `stdlib` 1.26.8 (the fourteen above). No npm package in `package-lock.json` matched an advisory.
+The two packages are `github.com/hashicorp/vault` 1.21.4 (the four advisories above) and Go `stdlib` 1.26.8 (the fourteen standard-library advisories fixed in v0.0.25). No npm package in `package-lock.json` matched an advisory.
 
 **Confidence:** Tool output.
 
@@ -361,7 +314,6 @@ nix develop -c sh -c "GOOS=js GOARCH=wasm go list -deps -tags create -f '{{with 
 | [`@undecaf/zbar-wasm`](https://www.npmjs.com/package/@undecaf/zbar-wasm) | 0.11.0 | `app.js`, `app-tlock.js` | QR scanning; a WebAssembly module inlined as base64 |
 | [`tlock-js`](https://www.npmjs.com/package/tlock-js) | 0.9.0 | `create-app.js` | Time-lock **encryption** in `maker.html` |
 | [`drand-client`](https://www.npmjs.com/package/drand-client) | 1.4.2 | not bundled | Type-only import in [`drand.ts:10`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/drand.ts#L10) |
-| [`@undecaf/barcode-detector-polyfill`](https://www.npmjs.com/package/@undecaf/barcode-detector-polyfill) | 0.9.24 | not bundled | Listed in `package.json`; not imported by anything in `src/`. Removed after this audit |
 
 ```bash
 # Every lockfile entry has an integrity hash and resolves to the npm registry
@@ -558,7 +510,7 @@ What that establishes: GitHub attests that these are the files attached to the r
 
 #### The hosted pages
 
-[`pages.yml`](https://github.com/eljojo/rememory/blob/8ce0423/.github/workflows/pages.yml) runs on every push to `main` (and on manual dispatch), builds the site, and deploys it to `eljojo.github.io/rememory`. It does not wait for the CI workflow. The site includes `maker.html` and `recover.html` ([`cmd/html.go:124-131`](https://github.com/eljojo/rememory/blob/8ce0423/internal/cmd/html.go#L124-L131)). At the audited commit `AGENTS.md` said the Pages deployment "does not include `recover.html`"; the code says otherwise, and `AGENTS.md` has since been corrected.
+[`pages.yml`](https://github.com/eljojo/rememory/blob/8ce0423/.github/workflows/pages.yml) runs on every push to `main` (and on manual dispatch), builds the site, and deploys it to `eljojo.github.io/rememory`. It does not wait for the CI workflow. The site includes `maker.html` and `recover.html` ([`cmd/html.go:124-131`](https://github.com/eljojo/rememory/blob/8ce0423/internal/cmd/html.go#L124-L131)).
 
 So the hosted `maker.html` — the recommended way to create bundles, where plaintext files, the passphrase and every piece exist in one browser tab — is whatever `main` built most recently. Nothing ties it to a release, and nothing lets a visitor check it. The `maker.html` attached to each GitHub release is covered by `gh release verify` and can be saved and opened from disk. [Section 3.6](#36-whoever-serves-the-page) takes this up.
 
@@ -865,7 +817,7 @@ The data's length reveals the secret's length: 33 bytes for version 2, 44 for ve
 
 Anyone can compute a valid checksum for any data. And none of them covers the headers: Version, Index, Total, Threshold and Holder can be edited freely on a piece whose data is intact. [Section 4.5](#45-threshold-validation) covers what that allows.
 
-**The Go parser accepts a PEM block with no Checksum line** ([`share.go:203-212`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/share.go#L203-L212) returns success when the field is empty); the browser parser requires one ([`share.ts:86-93`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/share.ts#L86-L93)). Go's `ParseShare` also accepts negative numbers in the numeric headers; only zero is rejected ([`share.go:181-196`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/share.go#L181-L196)).
+Go's `ParseShare` accepts negative numbers in the numeric headers; only zero is rejected ([`share.go:181-196`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/share.go#L181-L196)).
 
 **Word lists and ambiguity.** Words are decoded by finding which language's list they belong to. The Turkish list changed after v0.0.19, so the browser keeps the old list for decoding ([`wordlist.ts:28-30`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/wordlist.ts#L28-L30)). When 25 words fit more than one list and pass the 7-bit check in each, the browser keeps every reading and lets decryption decide: [`unlock.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/unlock.ts) tries up to 16 combinations, most likely first, each costing one scrypt derivation. The Go decoder ([`wordlists.go:234-254`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/wordlists.go#L234-L254)) picks the single best-matching list and does not know the old Turkish list; the CLI never decodes words, so this only matters to code that is not built (Section 4.3).
 
@@ -911,16 +863,7 @@ grep -n "Combine\|VerifyBundle" internal/wasm/create.go
 
 They also assemble the personalization data and ZIP contents in their own code, not through `bundle.GenerateBundle`. The two paths can drift, and at this commit only tests hold them together.
 
-**Bundles are left on a global.** After generation, [`create-app.ts:1095-1096`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L1095-L1096) does:
-
-```ts
-// Expose bundles for testing
-(window as …).rememoryBundles = result.bundles;
-```
-
-This runs in every build. All the bundles, each containing a piece, stay reachable from any script in the page until it is closed. With the three working functions also on `window`, any script that runs in `maker.html` — a browser extension, for instance — can read the result. The comment at [`create-app.ts:310-315`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L310-L315) says `Object.freeze` keeps the WASM functions from being "intercepted by injected scripts"; freezing a function object does not stop `window.rememoryCreateBundlesFromArchive` being assigned a different function.
-
-**Update (2026-12):** The assignment is gone, and a browser test checks that nothing on `window` holds bundle data after generating. The three working functions are still on `window`, where the WASM bridge puts them, so the remark about `Object.freeze` stands.
+**The working functions are on a global.** The three functions `maker.html` uses sit on `window`, where the WASM bridge puts them, so any script that runs in the page — a browser extension, for instance — can call them. The comment at [`create-app.ts:310-315`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L310-L315) says `Object.freeze` keeps them from being "intercepted by injected scripts"; freezing a function object does not stop `window.rememoryCreateBundlesFromArchive` being assigned a different function.
 
 **Confidence:** Code pointer.
 
@@ -1006,20 +949,7 @@ Because the container is inside the age layer, whether an archive is time-locked
 
 **Encryption is offline.** The drand chain's public key and parameters are constants in [`tlock_common.go:13-26`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock_common.go#L13-L26) (chain hash `52db9ba7…`, period 3 s, genesis 2023-08-23, scheme `bls-unchained-g1-rfc9380`), and [`tlock.go:61-101`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock.go#L61-L101) builds a network object from them whose `Signature()` method only returns an error. A test compares the constants with the live network when run with internet access. If the embedded public key were wrong, time-locked archives would be unopenable; nothing would be exposed.
 
-**Round arithmetic overflows.** [`ParseTimelockValue`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock_common.go#L76-L121) checks that an absolute date is in the future but applies no upper bound, and for relative values checks only that the number is positive. Large inputs overflow `time.Duration`:
-
-```bash
-./rememory demo /tmp/tl1 --timelock 9999999999h | grep Time-lock
-# Time-lock encrypting (unlocks 1772-01-05, drand round 1)...
-
-./rememory demo /tmp/tl2 --timelock 9999-01-01T00:00:00Z | grep Time-lock
-# Time-lock encrypting (unlocks 9999-01-01, drand round 3074457347)...
-grep tlock /tmp/tl2/project.yml
-```
-
-In the first case the multiplication at [line 98](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock_common.go#L98) wraps negative, the unlock time lands in the past, and [`RoundForTime`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock_common.go#L41-L49) returns round 1 — a beacon published in 2023. The archive is "time-locked" to a lock that is already open; the only sign is the year in the progress line. In the second, `time.Time.Sub` saturates at about 292 years, so the round corresponds to roughly the year 2315 while `tlock.json` and `project.yml` record 9999. Both need an implausible input from the person sealing. The browser computes rounds separately in JavaScript ([`create-app.ts:735-747`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L735-L747)); its behaviour at extremes was not tested.
-
-**Update (2026-12):** Rounds are now counted in whole seconds, so a far date gets the round it asks for, and a relative wait that reaches past the year 9999 is refused. The commands above show the behaviour at the audited commit.
+**Round arithmetic.** [`RoundForTime`](https://github.com/eljojo/rememory/blob/b782a11/internal/core/tlock_common.go#L45-L55) counts in whole seconds, and [`ParseTimelockValue`](https://github.com/eljojo/rememory/blob/b782a11/internal/core/tlock_common.go#L87-L144) refuses an unlock time past the year 9999. The browser computes rounds separately in JavaScript ([`create-app.ts:735-747`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/create-app.ts#L735-L747)) and caps a time lock at two years.
 
 **Go decryption** ([`tlock.go:105-116`](https://github.com/eljojo/rememory/blob/8ce0423/internal/core/tlock.go#L105-L116)). Points to verify, mostly in the upstream libraries:
 
@@ -1039,7 +969,7 @@ In the first case the multiplication at [line 98](https://github.com/eljojo/reme
 
 **What a broken time lock would and would not expose.** Since the time lock is inside age, a failure of this code or of drand's cryptography affects only people who already hold K pieces: they could open the archive before its date. It does not help anyone below the threshold. The more likely failure is the other direction: if the beacon for a round cannot be obtained — drand shut down, relays unreachable, a bug in this code — nobody can open the archive.
 
-**Confidence:** Code pointer for the code paths; tool output for the overflow. The browser findings come from reading, not from running a hostile relay.
+**Confidence:** Code pointer. The browser findings come from reading, not from running a hostile relay.
 
 ### 4.7 Dependency Deep-Dive: What Touches Sensitive Data
 
@@ -1099,7 +1029,7 @@ grep -n "innerHTML" internal/html/assets/src/app.ts internal/html/assets/src/cre
 
 **Only the URL fragment is read from the address.** [`app.ts:404-432`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/app.ts#L404-L432) accepts `#share=<compact piece>`, matched against a strict pattern before use. Two details: a link can therefore pre-load a piece of the sender's choosing into someone's recovery page; and a malformed percent-escape makes `decodeURIComponent` throw outside the `try`, which stops page start-up before the manifest auto-fetch on hosted pages.
 
-**CSP as defense in depth.** If an injection were found, the nonce-based `script-src` would still block an inline script or handler, and `connect-src` would limit where a running script could send data. In `maker.html` that limit is `blob:` — nothing. Note that `window.rememoryBundles` (Section 4.3) is what such a script would want.
+**CSP as defense in depth.** If an injection were found, the nonce-based `script-src` would still block an inline script or handler, and `connect-src` would limit where a running script could send data. In `maker.html` that limit is `blob:` — nothing.
 
 **The docs pages** are rendered from Markdown with raw HTML enabled ([`docs_render.go:75`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/docs_render.go#L75)). The sources are four files in this repository, compiled into the binary; no outside input reaches the renderer.
 
@@ -1160,8 +1090,6 @@ grep -rniE "nosniff|X-Frame-Options|frame-ancestors|Cache-Control|Referrer-Polic
 
 **Path handling.** Bundle IDs must match a version-4 UUID pattern before they are used in a path ([`store.go:43`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/store.go#L43), [`handlers.go:346`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/handlers.go#L346), [`:388`](https://github.com/eljojo/rememory/blob/8ce0423/internal/serve/handlers.go#L388)). The server generates IDs itself; no route takes a file name.
 
-**Toolchain.** The standard-library advisories in Section 1.1 are mostly `net/http` server issues. This is the code they apply to.
-
 **Confidence:** Code pointer. The server was read, not run; none of the scenarios above was exercised against a live instance.
 
 ---
@@ -1181,7 +1109,7 @@ If you are hiring someone, or spending your own limited hours, this is the order
 
 This is the recommended way to use the project, and the one moment when plaintext, passphrase and all pieces are in one place. A mistake here is made once and discovered years later, at recovery, when it cannot be fixed.
 
-**What to look for:** Does each bundle get exactly its own piece (follow the index through `bundleFromManifest`)? Does the WASM path produce byte-compatible output with the CLI path, and what would catch it if it stopped? Can any generated set fail to recombine with nothing noticing (there is no post-split check)? What can a script in the page reach (`window.rememoryBundles`, the unused recovery exports)? Is the hosted page's delivery chain acceptable for its role?
+**What to look for:** Does each bundle get exactly its own piece (follow the index through `bundleFromManifest`)? Does the WASM path produce byte-compatible output with the CLI path, and what would catch it if it stopped? Can any generated set fail to recombine with nothing noticing (there is no post-split check)? What can a script in the page reach (the WASM functions on `window`, the unused recovery exports)? Is the hosted page's delivery chain acceptable for its role?
 
 ### Priority 2: The cryptographic core and its browser twin
 
@@ -1196,7 +1124,7 @@ This is the recommended way to use the project, and the one moment when plaintex
 | [`crypto/shamir.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/shamir.ts), [`share.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/share.ts), [`unlock.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/unlock.ts), [`wordlist.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/wordlist.ts), [`age.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/age.ts), [`hash.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/crypto/hash.ts) | 781 | The same formats, parsed and combined by different code and different libraries |
 | [`app.ts`](https://github.com/eljojo/rememory/blob/8ce0423/internal/html/assets/src/app.ts) (piece state: 388-432, 585-610, 834-932, 1252-1330) | — | Which piece's headers are trusted, when recovery starts |
 
-**What to look for:** Any input, other than x = 0, that lets one party steer the combined secret. Places where the Go and TypeScript parsers accept different things (the optional checksum, version handling, word-list selection) and whether a piece could mean one thing to one and something else to the other. Whether an error path can print piece data. Whether `seal`'s write ordering can leave a state that looks complete and is not. The compatibility of `vault/shamir` and `shamir-secret-sharing` beyond what the golden fixtures in `internal/core/testdata/` cover.
+**What to look for:** Any input, other than x = 0, that lets one party steer the combined secret. Places where the Go and TypeScript parsers accept different things (version handling, word-list selection) and whether a piece could mean one thing to one and something else to the other. Whether an error path can print piece data. Whether `seal`'s write ordering can leave a state that looks complete and is not. The compatibility of `vault/shamir` and `shamir-secret-sharing` beyond what the golden fixtures in `internal/core/testdata/` cover.
 
 ### Priority 3: The time lock
 
@@ -1208,7 +1136,7 @@ This is the recommended way to use the project, and the one moment when plaintex
 
 It ranks third, not first, because of where it sits: inside age. A flaw here cannot expose an archive to someone without K pieces. It can let K holders open early, or — the costlier case for this project's purpose — make an archive impossible to open.
 
-**What to look for:** Compare `decryptOnG2`, the `gtToHash`/`h3`/`h4` functions and the field serialization against the pinned tlock-js commit named in the file header, line by line. Confirm the DST and the beacon message construction against drand's specification. Bind the beacon's round to the requested round. Round arithmetic at the extremes in both languages. Whether a browser-made time-locked archive opens in the CLI and the reverse, for dates far out.
+**What to look for:** Compare `decryptOnG2`, the `gtToHash`/`h3`/`h4` functions and the field serialization against the pinned tlock-js commit named in the file header, line by line. Confirm the DST and the beacon message construction against drand's specification. Bind the beacon's round to the requested round. Whether a browser-made time-locked archive opens in the CLI and the reverse, for dates far out.
 
 ### Priority 4: The self-hosted server
 
@@ -1273,9 +1201,8 @@ Last in reading order because it is the least code. Arguably first in consequenc
 Run these from the repository root at commit `8ce0423`, after `nix develop -c make build`.
 
 ```bash
-# 1. Vulnerabilities reachable from the code — devShell Go, then the release toolchain
+# 1. Vulnerabilities reachable from the code
 nix develop -c go run golang.org/x/vuln/cmd/govulncheck@latest ./...
-nix develop -c sh -c 'GOTOOLCHAIN=go1.26.8 go run golang.org/x/vuln/cmd/govulncheck@latest ./...'
 
 # 2. Lockfile scan, Go and npm
 nix shell nixpkgs#osv-scanner -c osv-scanner scan source -r .
@@ -1336,16 +1263,10 @@ grep -n "HasPrefix\|TypeSymlink\|TypeLink\|O_TRUNC" internal/manifest/archive.go
 # 18. No reconstruction check in the browser creation path
 grep -n "Combine\|VerifyBundle" internal/wasm/create.go internal/cmd/seal.go internal/bundle/bundle.go
 
-# 19. The test hook left on window
-grep -n "rememoryBundles" internal/html/assets/src/create-app.ts
-
-# 20. Time-lock overflow
-./rememory demo /tmp/tl-overflow --timelock 9999999999h | grep Time-lock
-
-# 21. Server response headers
+# 19. Server response headers
 grep -rn "w.Header()" internal/serve/*.go | grep -v _test.go
 
-# 22. Release verification
+# 20. Release verification
 gh release verify v0.0.24 --repo eljojo/rememory
 ```
 
