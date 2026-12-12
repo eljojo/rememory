@@ -25,7 +25,7 @@
 
         npmDeps = pkgs.fetchNpmDeps {
           src = ./.;
-          hash = "sha256-PD7u5GJZ/Nx65ufc1WO6etHkfJ8Crm5f5bSBZvzPTFY=";
+          hash = "sha256-VMoEtKAK/UM2UKoRB3II4wZ9coa8IoI5tOE6DSajxf0=";
         };
 
         # Build TypeScript + WASM assets with the native toolchain. These are
