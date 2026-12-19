@@ -21,7 +21,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/adm-zip": "^0.6.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "adm-zip": "^0.6.1",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
